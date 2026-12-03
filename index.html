@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Museo Virtual · WebXR</title>
+    <style>
+      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+      canvas { display: block; touch-action: none; }
+      #ayuda {
+        position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+        padding: 8px 14px; border-radius: 8px; background: rgba(0,0,0,0.55);
+        color: #fff; font: 14px system-ui, sans-serif; pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="ayuda">Arrastra para mirar · WASD para caminar · Clic en una obra o en un círculo</div>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
