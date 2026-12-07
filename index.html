@@ -3,19 +3,38 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Museo Virtual · WebXR</title>
+    <title>Museo de Filatelia · WebXR (A-Frame)</title>
+    <link rel="icon" href="data:," />
+    <meta name="description" content="Recorrido virtual inspirado en el Museo de la Filatelia de Oaxaca. Proyecto de Carlos Antonio Gomez Morales." />
     <style>
-      html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
-      canvas { display: block; touch-action: none; }
+      html, body { margin: 0; height: 100%; background: #140e0c; }
       #ayuda {
-        position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-        padding: 8px 14px; border-radius: 8px; background: rgba(0,0,0,0.55);
-        color: #fff; font: 14px system-ui, sans-serif; pointer-events: none;
+        position: fixed; top: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
+        padding: 8px 14px; border-radius: 8px; background: rgba(0,0,0,0.6);
+        color: #fff; font: 14px system-ui, sans-serif; pointer-events: none; text-align: center;
       }
     </style>
   </head>
   <body>
-    <div id="ayuda">Arrastra para mirar · WASD para caminar · Clic en una obra o en un círculo</div>
+    <div id="ayuda">Arrastra para mirar · Clic en una pieza para ver su ficha · Botón VR abajo a la derecha</div>
+    <a-scene
+      renderer="antialias: true; colorManagement: true; foveationLevel: 1"
+      vr-mode-ui="enabled: true"
+      cursor="rayOrigin: mouse"
+      raycaster="objects: .clicable"
+      recorrido
+      fog="type: linear; color: #140e0c; near: 14; far: 30">
+      <a-assets timeout="15000">
+        <a-asset-item id="modelo-buzon" src="./assets/buzon.glb"></a-asset-item>
+      </a-assets>
+
+      <!-- jugador: no hace falta caminar, las tres piezas quedan al alcance desde aqui -->
+      <a-entity id="jugador" position="0 0 0">
+        <a-entity id="camara" camera look-controls wasd-controls="acceleration: 18" position="0 1.6 0"></a-entity>
+        <a-entity id="mano-izq" laser-controls="hand: left" raycaster="objects: .clicable; far: 10; lineColor: #f0c46e; lineOpacity: 0.7"></a-entity>
+        <a-entity id="mano-der" laser-controls="hand: right" raycaster="objects: .clicable; far: 10; lineColor: #f0c46e; lineOpacity: 0.7"></a-entity>
+      </a-entity>
+    </a-scene>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

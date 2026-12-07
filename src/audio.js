@@ -1,32 +1,36 @@
-// Campanita sintetizada con Web Audio API (sin archivos)
-let ctx = null;
+// Audio: ambiente en bucle y efectos. El navegador solo deja reproducir despues
+// de que la persona interactua, por eso el ambiente arranca con el primer clic o al entrar a VR.
+const base = './assets/';
+const efectos = {
+  campana: new Audio(base + 'campana.wav'),
+  cierre: new Audio(base + 'cierre.wav'),
+  clic: new Audio(base + 'clic.wav'),
+};
+const ambiente = new Audio(base + 'ambiente.wav');
+ambiente.loop = true;
+ambiente.volume = 0.35;
 
-// El navegador solo permite audio después de una interacción del usuario
-export function desbloquearAudio() {
-  if (!ctx) ctx = new AudioContext();
-  if (ctx.state === 'suspended') ctx.resume();
+let silencio = false;
+let iniciado = false;
+
+export function iniciarAmbiente() {
+  if (iniciado || silencio) return;
+  iniciado = true;
+  ambiente.play().catch(() => { iniciado = false; });
 }
 
-export function campanita() {
-  desbloquearAudio();
-  const t = ctx.currentTime;
-  const salida = ctx.createGain();
-  salida.gain.value = 0.25;
-  salida.connect(ctx.destination);
-
-  // Parciales inarmónicos típicos de una campana: [relación, volumen]
-  const parciales = [[1, 1], [2.76, 0.5], [5.4, 0.25], [8.93, 0.12]];
-  for (const [r, v] of parciales) {
-    const osc = ctx.createOscillator();
-    osc.type = 'sine';
-    osc.frequency.value = 880 * r;
-    const g = ctx.createGain();
-    const fin = t + 1.4 / Math.sqrt(r); // los agudos se apagan antes
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(v, t + 0.005);
-    g.gain.exponentialRampToValueAtTime(0.0001, fin);
-    osc.connect(g).connect(salida);
-    osc.start(t);
-    osc.stop(fin + 0.05);
-  }
+export function sonar(nombre) {
+  if (silencio) return;
+  const a = efectos[nombre].cloneNode();
+  a.volume = nombre === 'clic' ? 0.5 : 0.8;
+  a.play().catch(() => {});
 }
+
+export function alternarSilencio() {
+  silencio = !silencio;
+  if (silencio) ambiente.pause();
+  else { iniciado = false; iniciarAmbiente(); }
+  return silencio;
+}
+
+export function estaEnSilencio() { return silencio; }

@@ -1,59 +1,66 @@
-# Museo Virtual WebXR
+# Museo de Filatelia WebXR (A-Frame)
 
-Museo VR para **Meta Quest 2** que se abre desde el navegador con un link, sin instalar APK ni activar modo desarrollador. Es la versión web de mi [museo VR en Unity](https://github.com/CharlieMorales13/museo-vr-quest), hecha con **Three.js** y **WebXR** (la API del navegador para realidad virtual y aumentada).
+Versión web del micromuseo de filatelia, hecha con **A-Frame** y **WebXR**. Se abre desde el navegador del Meta Quest 2 con un link, sin instalar APK ni activar modo desarrollador. Mismo tema y misma lógica que la [versión en Unity](https://github.com/CharlieMorales13/museo-vr-quest): tres piezas con ficha, progreso sin duplicados, cierre, reinicio y sonido ambiente con silencio.
 
-Proyecto para la materia **Realidad Virtual y Realidad Aumentada** de la Ingeniería en Tecnologías de la Información y Negocios Digitales, Universidad Anáhuac Oaxaca (2026).
+Proyecto para la materia **Realidad Virtual y Realidad Aumentada**, Ingeniería en Tecnologías de la Información y Negocios Digitales, Universidad Anáhuac Oaxaca (2026).
 
 **Autor:** Carlos Antonio Gomez Morales
 
-**Demo en vivo:** _agrega aquí la URL de Cloudflare Pages_
+**Demo en vivo (HTTPS):** _URL_PENDIENTE_
 
-![Entrada del museo](docs/entrada.png)
+![Inicio](docs/inicio.png)
 
-![Obras activadas](docs/obras-activadas.png)
-
-> Capturas del modo escritorio. En el visor se ve la misma escena en 3D estereoscópico.
-
-## Qué incluye
-
-- Sala de 12 x 12 m con letrero de título en el muro del fondo (texto dibujado con CanvasTexture, sin fuentes externas).
-- Tres obras sobre pedestales (esfera dorada, cubo rojo y cápsula azul) con cédula. En reposo flotan y giran despacio.
-- Rayo desde cada control y manos con hand tracking. El gatillo y el pellizco hacen lo mismo.
-- Al apuntar a una obra se ilumina. Al seleccionarla gira 360°, hace un pulso de escala, alterna su color a naranja y suena una campanita sintetizada con Web Audio API (sin archivos de audio).
-- Teletransporte a círculos en el piso usando XRRigidTransform (mueve el espacio de referencia del jugador, patrón `webxr_vr_teleport` de Three.js).
-- Modo escritorio para probar sin lentes: arrastrar para mirar, WASD para caminar y clic en obras o círculos.
-
-## Unity vs WebXR
-
-Hice el mismo museo con las dos rutas que vimos en clase:
-
-| | [Versión Unity](https://github.com/CharlieMorales13/museo-vr-quest) | Esta versión WebXR |
+| Recorrido completo | Panel de recorrido | Bienvenida |
 |---|---|---|
-| Cómo se abre | APK instalado en el visor | Link en Meta Quest Browser |
-| Requiere modo desarrollador | Sí | No |
-| Actualizar | Recompilar e instalar otra vez | `git push` y recargar la página |
-| Gráficos | Shaders HLSL propios e iluminación horneada | Materiales simples, más ligero |
-| Locomoción | Microgestos de mano y joystick | Círculos de teletransporte con rayo |
-| Peso | ~80 MB | ~160 kB comprimido |
+| ![Cierre](docs/cierre.png) | ![Panel](docs/panel-recorrido.png) | ![Bienvenida](docs/bienvenida.png) |
 
-## Stack
+> Capturas del modo escritorio en Chrome. En el visor se ve la misma escena en estéreo.
 
-- JavaScript + Vite
-- Three.js con sus addons de WebXR: VRButton, XRControllerModelFactory y XRHandModelFactory
-- `@vitejs/plugin-basic-ssl` para servir HTTPS en local, porque WebXR solo funciona en contextos seguros
-- Cloudflare Pages para el despliegue
+## Cómo funciona el recorrido
+
+1. **Tema:** filatelia, inspirado en el Museo de la Filatelia de Oaxaca (MUFI).
+2. **Tres piezas con información:** timbre monumental, carta por avión y lupa de filatelista. Al seleccionar una, gira, pulsa, cambia de tono, suena una campana y aparece su **ficha**.
+3. **Progreso sin duplicados:** el sistema `recorrido` guarda las piezas en un `Set`; si ya estaba, no se vuelve a contar. El panel muestra "Piezas descubiertas: X / 3".
+4. **Cierre:** con las tres piezas aparece "¡Recorrido completo!" con sonido.
+5. **Reinicio:** "Reiniciar" y "Volver a empezar" limpian el `Set`, ocultan fichas y cierre, y regresan las piezas.
+6. **Sonido ambiente y silencio:** el ambiente arranca con la primera interacción (el navegador no deja reproducir antes) y el botón "Sonido" silencia todo.
+7. **Modelo .glb:** un buzón postal propio (`public/assets/buzon.glb`) cargado con `gltf-model`.
+
+## Controles
+
+| Acción | Visor con controles | Visor con manos | Computadora |
+|---|---|---|---|
+| Seleccionar | Rayo del control + gatillo | Mirar la pieza o el botón 2 segundos | Clic |
+| Mirar | Girar la cabeza | Girar la cabeza | Arrastrar con el mouse |
+
+No hace falta caminar: las piezas y los paneles quedan al alcance desde el inicio.
+
+## Ficha técnica
+
+| | |
+|---|---|
+| Framework | A-Frame 1.8 (incluye three.js) |
+| Herramientas | Vite 8, `@vitejs/plugin-basic-ssl` para HTTPS local |
+| Interacción | `laser-controls` (controles), cursor por mirada con `fuse` en VR (manos), `cursor` con mouse en escritorio |
+| Lógica | Sistema `recorrido` (Set, cierre, reinicio, sonido) y componentes `pieza`, `boton`, `lienzo`, `mirar-jugador` |
+| Texturas | Timbres, sobres, hojas de timbres, grecas, piso y textos dibujados con Canvas 2D |
+| Modelo 3D | `buzon.glb` propio |
+| Audio | WAV generados por código: ambiente, campana, cierre y clic |
+| Publicación | Sitio estático (`dist/`), servido por HTTPS |
 
 ## Estructura
 
 ```
+index.html            escena A-Frame, jugador, controles y assets
 src/
-  main.js            renderer, loop y conexión de módulos
-  escena.js          sala, letrero, pedestales y luces
-  obras.js           obras, cédulas, hover y animaciones
-  teletransporte.js  círculos y XRRigidTransform
-  controles.js       controles, rayos y manos
-  audio.js           campanita con Web Audio API
-  escritorio.js      mouse y teclado sin lentes
+  main.js             arranque y cursor por mirada en VR
+  escena.js           sala, piezas, fichas, paneles y cierre
+  componentes.js      pieza, boton, lienzo y mirar-jugador
+  recorrido.js        Set de piezas, progreso, cierre, reinicio y sonido
+  dibujos.js          dibujos en canvas (timbre, sobre, hoja, greca, texto)
+  audio.js            ambiente y efectos con silencio
+public/assets/        buzon.glb y sonidos
+docs/                 capturas
 ```
 
 ## Correr en local
@@ -69,50 +76,35 @@ Abre `https://localhost:5173` y acepta el aviso del certificado (es autofirmado)
 
 ## Probar en el Meta Quest 2
 
-1. Conecta la compu y el Quest a la misma red Wi-Fi.
-2. Corre el servidor expuesto en la red:
-   ```bash
-   npm run dev -- --host
-   ```
-3. Copia la URL de "Network" que muestra Vite, por ejemplo `https://192.168.1.50:5173`.
-4. En el Quest abre **Meta Quest Browser** y escribe esa URL con `https://`.
-5. En el aviso de certificado toca **Avanzado** y luego **Continuar**.
-6. Toca **Enter VR**. Para usar las manos, deja los controles y activa el hand tracking en la configuración del Quest.
+- **Publicado:** abre la URL de la demo en Meta Quest Browser y toca el botón de VR (abajo a la derecha).
+- **En local:** corre `npm run dev -- --host`, abre en el Quest la URL "Network" con `https://` (misma red Wi-Fi) y acepta el certificado.
 
-Si ya está desplegado, basta con abrir la URL de Cloudflare en el navegador del Quest.
+Para probar en la computadora sin visor puedes usar la extensión **Immersive Web Emulator** de Meta en Chrome.
 
-## Probar en la compu con Immersive Web Emulator
+## Publicar por HTTPS
 
-1. Instala la extensión **Immersive Web Emulator** de Meta en Chrome.
-2. Corre `npm run dev` y abre `https://localhost:5173`.
-3. Abre DevTools (F12) y entra a la pestaña **WebXR**.
-4. Elige el dispositivo **Meta Quest 2** y recarga la página. Aparece **Enter VR**.
-5. Mueve los controles virtuales desde el panel y usa el gatillo para seleccionar.
+Es un sitio estático, sirve cualquiera de estas opciones:
 
-## Controles
+- **Cloudflare Pages:** conecta el repo, build `npm run build`, salida `dist`.
+- **Vercel:** importa el repo; detecta Vite solo.
 
-| Acción | Manos | Controles | Escritorio |
-|---|---|---|---|
-| Mirar | Mover la cabeza | Mover la cabeza | Arrastrar con el mouse |
-| Moverse | Apuntar a un círculo y pellizcar | Apuntar a un círculo y gatillo | WASD o clic en un círculo |
-| Activar obra | Apuntar y pellizcar | Apuntar y gatillo | Clic en la obra |
+## Bitácora
 
-## Desplegar en Cloudflare Pages
+| Fecha | Qué pasó |
+|---|---|
+| 3 dic 2026 | Primera versión web con Three.js + Vite, documentada solo para servidor local. |
+| 6 dic 2026 | Con la retroalimentación la rehíce en **A-Frame**: fichas, progreso con `Set`, cierre, reinicio, ambiente con silencio, modelo `.glb` y cursor por mirada para usar las manos. Probé la lógica en Chrome con Playwright: la misma pieza seleccionada dos veces cuenta una sola vez, con 3/3 aparece el cierre y el reinicio deja todo en cero. |
 
-1. Sube el proyecto a GitHub.
-2. En Cloudflare: **Workers & Pages** > **Create** > **Pages** > **Connect to Git** y elige el repositorio.
-3. Configuración de build:
-   - Framework preset: `Vite` (o ninguno)
-   - Build command: `npm run build`
-   - Build output directory: `dist`
-4. Guarda y despliega. Cloudflare da una URL `https://<proyecto>.pages.dev` con HTTPS, lista para abrir en el Quest.
+## Créditos
 
-Cada `git push` a `main` vuelve a desplegar el sitio.
+- Concepto y tema: Carlos Antonio Gomez Morales, inspirado en el Museo de la Filatelia de Oaxaca (homenaje escolar, sin imágenes ni logotipos del museo).
+- Texturas, modelo `.glb` y sonidos generados por código para este proyecto.
+- A-Frame (MIT), three.js (MIT), Vite (MIT).
 
-## Rendimiento
+## Uso de IA
 
-- Meta: 72 fps estables en Quest 2.
-- Menos de 30 draw calls (llamadas de dibujo a la GPU), con geometrías y materiales compartidos.
-- Sin sombras en tiempo real y materiales Lambert en la sala (iluminación difusa barata).
-- `setFoveation(1)` para bajar resolución en la orilla de la vista y `setFramebufferScaleFactor` (bajarlo a 0.8 si faltan fps).
-- Todo se anima con `renderer.setAnimationLoop`, que en VR sincroniza con la frecuencia del visor.
+Usé **Claude (Anthropic)** como asistente: me ayudó a portar la lógica de la versión de Unity a A-Frame, escribir los componentes y los dibujos en canvas, generar el modelo `.glb` y los sonidos por código, probar el sitio con Playwright y redactar este README. Yo definí el tema y el alcance, revisé el código y probé el resultado.
+
+## Reflexión
+
+Rehacer la web en A-Frame me mostró la diferencia entre programar la escena a mano con Three.js y describirla con entidades y componentes: la lógica del recorrido quedó más clara y más parecida a la de Unity. También aprendí que en WebXR las manos no siempre se comportan igual que en una app nativa, por eso agregué la selección por mirada como alternativa. Y que una entrega web no está completa hasta que tiene una URL pública por HTTPS que cualquiera puede abrir en el visor.

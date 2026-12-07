@@ -1,7 +1,7 @@
 {
-  "name": "museo-vr-webxr",
+  "name": "museo-filatelia-aframe",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -9,7 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "three": "^0.187.0"
+    "aframe": "^1.8.0"
   },
   "devDependencies": {
     "@vitejs/plugin-basic-ssl": "^2.3.0",
