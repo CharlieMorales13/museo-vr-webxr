@@ -6,7 +6,7 @@ Proyecto para la materia **Realidad Virtual y Realidad Aumentada**, Ingeniería 
 
 **Autor:** Carlos Antonio Gomez Morales
 
-**Demo en vivo (HTTPS):** _URL_PENDIENTE_
+**Demo en vivo (HTTPS):** https://charliemorales13.github.io/museo-vr-webxr/
 
 ![Inicio](docs/inicio.png)
 
@@ -85,6 +85,7 @@ Para probar en la computadora sin visor puedes usar la extensión **Immersive We
 
 Es un sitio estático, sirve cualquiera de estas opciones:
 
+- **GitHub Pages (la que uso):** el workflow `.github/workflows/deploy.yml` compila con Vite y publica en cada push a `main`. En Settings > Pages, la fuente debe ser "GitHub Actions".
 - **Cloudflare Pages:** conecta el repo, build `npm run build`, salida `dist`.
 - **Vercel:** importa el repo; detecta Vite solo.
 
